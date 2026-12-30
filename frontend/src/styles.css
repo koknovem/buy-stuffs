@@ -347,26 +347,6 @@ a {
   font-size: 0.85rem;
 }
 
-.emoji-grid {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 0.4rem;
-}
-
-.emoji-pick {
-  appearance: none;
-  border: none;
-  background: rgba(0, 0, 0, 0.22);
-  border-radius: 12px;
-  font-size: 1.4rem;
-  height: 44px;
-  cursor: pointer;
-}
-
-.emoji-pick.active {
-  outline: 2px solid var(--accent);
-}
-
 .topbar {
   display: flex;
   align-items: center;
