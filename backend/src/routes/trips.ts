@@ -175,7 +175,7 @@ tripsRouter.post('/:id/dishes/generate', requireAuth, async (req: AuthedRequest,
       res.status(404).json({ error: 'Trip not found' });
       return;
     }
-    const name = String(req.body?.name ?? '').trim();
+    const name = String(req.body?.name ?? '').trim().slice(0, 800);
     if (!name) {
       res.status(400).json({ error: 'name required' });
       return;
@@ -204,7 +204,7 @@ tripsRouter.post('/:id/dishes', requireAuth, async (req: AuthedRequest, res, nex
       res.status(404).json({ error: 'Trip not found' });
       return;
     }
-    const name = String(req.body?.name ?? '').trim();
+    let name = String(req.body?.name ?? '').trim().slice(0, 800);
     let icon = String(req.body?.icon ?? '🛒');
     const ingredientsIn = Array.isArray(req.body?.ingredients) ? req.body.ingredients : [];
     if (!name) {
@@ -225,6 +225,7 @@ tripsRouter.post('/:id/dishes', requireAuth, async (req: AuthedRequest, res, nex
       }
       try {
         const draft = await generateBuyList(name);
+        if (draft.title) name = draft.title;
         if (draft.icon) icon = draft.icon;
         ingredients = draft.ingredients;
       } catch (err) {
@@ -293,6 +294,7 @@ tripsRouter.post('/:id/dishes/:dishId/fill', requireAuth, async (req: AuthedRequ
     const updated = await updateTrip(trip.id, (t) => {
       const target = t.dishes.find((d) => d.id === req.params.dishId);
       if (!target || target.ingredients.length > 0) return t;
+      if (draft.title) target.name = draft.title;
       if (draft.icon) target.icon = draft.icon;
       target.ingredients = draft.ingredients.map((i) => newIngredient(i.name, i.icon));
       return t;
@@ -311,7 +313,7 @@ tripsRouter.patch('/:id/dishes/:dishId', requireAuth, async (req: AuthedRequest,
       res.status(404).json({ error: 'Trip not found' });
       return;
     }
-    const name = req.body?.name != null ? String(req.body.name).trim().slice(0, 80) : null;
+    const name = req.body?.name != null ? String(req.body.name).trim().slice(0, 200) : null;
     const icon = req.body?.icon != null ? String(req.body.icon).trim().slice(0, 8) : null;
     if (name !== null && !name) {
       res.status(400).json({ error: 'name required' });

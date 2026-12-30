@@ -44,7 +44,7 @@ Minimal profile: Google account + optional nickname (skip → Google display nam
 
 ## DeepSeek
 
-Server-only: `POST /api/trips/:id/dishes/generate` with a dish name, party request, or other shopping need (for example `party` or `cups`).
+Server-only: `POST /api/trips/:id/dishes/generate` with a dish name, party request, other shopping need, or a freeform note (for example `party`, `cups`, or a WhatsApp message listing what you already have and what to buy). The model splits the note into items and skips stock you already have.
 
 ```
 DEEPSEEK_API_KEY=...

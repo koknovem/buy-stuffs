@@ -5,6 +5,15 @@ import { api, friendlyError } from '../api';
 import { useOnlineStatus } from '../useOnlineStatus';
 import type { DraftIngredient } from '../types';
 
+function fallbackListTitle(note: string): string {
+  const lines = note
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+  if (lines.length <= 1) return note.trim();
+  return '購物清單';
+}
+
 const DISH_EMOJIS = ['🛒', '🍜', '🍝', '🍛', '🍲', '🥗', '🍣', '🍕', '🌮', '🥘', '🎉', '🥤', '🎈', '🔥', '🧺', '🎂'];
 const ING_EMOJIS = ['🛒', '🥚', '🧅', '🧄', '🥕', '🥦', '🍅', '🧀', '🥛', '🥩', '🍗', '🐟', '🦐', '🍚', '🥤', '🍽️', '🧻', '🧊', '🎈', '🗑️'];
 
@@ -13,6 +22,7 @@ export function AddDishPage() {
   const navigate = useNavigate();
   const online = useOnlineStatus();
   const [name, setName] = useState('');
+  const [listTitle, setListTitle] = useState('');
   const [icon, setIcon] = useState('🛒');
   const [ingredients, setIngredients] = useState<DraftIngredient[]>([]);
   const [manualName, setManualName] = useState('');
@@ -33,6 +43,7 @@ export function AddDishPage() {
     setError(null);
     try {
       const { draft } = await api.generateDish(id, name.trim());
+      if (draft.title) setListTitle(draft.title);
       if (draft.icon) setIcon(draft.icon);
       setIngredients(draft.ingredients);
     } catch (err) {
@@ -51,7 +62,11 @@ export function AddDishPage() {
     setBusy(true);
     setError(null);
     try {
-      await api.addDish(id, { name: name.trim(), icon, ingredients });
+      await api.addDish(id, {
+        name: (listTitle || fallbackListTitle(name)).trim(),
+        icon,
+        ingredients,
+      });
       navigate(`/trip/${id}`, { replace: true });
     } catch (err) {
       setError(friendlyError(err, 'Could not save list'));
@@ -93,12 +108,17 @@ export function AddDishPage() {
         </button>
       </div>
 
-      <input
-        className="field"
-        placeholder="dish / party / cups"
+      <textarea
+        className="field note-field"
+        placeholder={'dish / party / cups\n或貼上 WhatsApp 筆記'}
         value={name}
         disabled={aiWorking}
-        onChange={(e) => setName(e.target.value)}
+        maxLength={800}
+        rows={6}
+        onChange={(e) => {
+          setName(e.target.value);
+          setListTitle('');
+        }}
       />
 
       <div className="emoji-grid">
@@ -131,9 +151,15 @@ export function AddDishPage() {
         ))}
       </div>
 
+      {listTitle && !aiWorking && (
+        <p className="muted" style={{ textAlign: 'center', fontSize: '0.9rem' }}>
+          清單名：{listTitle}
+        </p>
+      )}
+
       {ingredients.length === 0 && name.trim() && !aiWorking && (
         <p className="muted" style={{ textAlign: 'center', fontSize: '0.9rem' }}>
-          按 ✅ 會用 AI 自動寫購物清單
+          按 ✅ 會用 AI 自動拆筆記同寫購物清單
         </p>
       )}
 
