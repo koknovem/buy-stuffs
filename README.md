@@ -10,7 +10,7 @@ Mobile web app for shared shopping trips: invite codes / QR, claim & bought stat
 | API | **7001** |
 | Reserved | 7002–7005 |
 
-Production host: `https://buy.brian-li.com` → reverse proxy to port **7000** (nginx proxies `/api` to the API container). Shared links use Open Graph tags and `/og.jpg` so chat apps can show a Buy Stuffs preview.
+Production host: `https://buy.brian-li.com` → reverse proxy to port **7000** (nginx proxies `/api` to the API container). Shared links use Open Graph tags and `/share-card.jpg` so chat apps can show a Buy Stuffs preview.
 
 ## Quick start (local)
 
