@@ -6,6 +6,7 @@ import { initStore } from './store.js';
 import { authRouter } from './routes/auth.js';
 import { ingredientsRouter, tripsRouter } from './routes/trips.js';
 import { requireAuth, toPublicUser, type AuthedRequest } from './auth.js';
+import { sendHomePreview, sendJoinPreview, sendTripPreview } from './preview.js';
 import { updateUsers } from './store.js';
 
 async function main() {
@@ -35,6 +36,22 @@ async function main() {
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true });
+  });
+
+  app.get('/api/preview', (req, res, next) => {
+    void sendHomePreview(req, res).catch(next);
+  });
+  app.get('/api/preview/trip/:id', (req, res, next) => {
+    void sendTripPreview(req, res).catch(next);
+  });
+  app.get('/api/preview/join/:code', (req, res, next) => {
+    void sendJoinPreview(req, res).catch(next);
+  });
+  app.get('/trip/:id', (req, res, next) => {
+    void sendTripPreview(req, res).catch(next);
+  });
+  app.get('/join/:code', (req, res, next) => {
+    void sendJoinPreview(req, res).catch(next);
   });
 
   app.use('/api/auth', authRouter);
