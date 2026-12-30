@@ -5,15 +5,15 @@ import { api, friendlyError } from '../api';
 import { useOnlineStatus } from '../useOnlineStatus';
 import type { DraftIngredient } from '../types';
 
-const DISH_EMOJIS = ['🍜', '🍝', '🍛', '🍲', '🥗', '🍣', '🍕', '🌮', '🥘', '🥩', '🐟', '🍗'];
-const ING_EMOJIS = ['🥚', '🧅', '🧄', '🥕', '🥦', '🍅', '🧀', '🥛', '🥩', '🍗', '🐟', '🦐', '🍚', '🍝', '🫒', '🌶️'];
+const DISH_EMOJIS = ['🛒', '🍜', '🍝', '🍛', '🍲', '🥗', '🍣', '🍕', '🌮', '🥘', '🎉', '🥤', '🎈', '🔥', '🧺', '🎂'];
+const ING_EMOJIS = ['🛒', '🥚', '🧅', '🧄', '🥕', '🥦', '🍅', '🧀', '🥛', '🥩', '🍗', '🐟', '🦐', '🍚', '🥤', '🍽️', '🧻', '🧊', '🎈', '🗑️'];
 
 export function AddDishPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const online = useOnlineStatus();
   const [name, setName] = useState('');
-  const [icon, setIcon] = useState('🍜');
+  const [icon, setIcon] = useState('🛒');
   const [ingredients, setIngredients] = useState<DraftIngredient[]>([]);
   const [manualName, setManualName] = useState('');
   const [manualIcon, setManualIcon] = useState('🛒');
@@ -36,7 +36,7 @@ export function AddDishPage() {
       if (draft.icon) setIcon(draft.icon);
       setIngredients(draft.ingredients);
     } catch (err) {
-      setError(friendlyError(err, 'Could not generate ingredients'));
+      setError(friendlyError(err, 'Could not generate shopping list'));
     } finally {
       setGenBusy(false);
     }
@@ -54,7 +54,7 @@ export function AddDishPage() {
       await api.addDish(id, { name: name.trim(), icon, ingredients });
       navigate(`/trip/${id}`, { replace: true });
     } catch (err) {
-      setError(friendlyError(err, 'Could not save dish'));
+      setError(friendlyError(err, 'Could not save list'));
     } finally {
       setBusy(false);
     }
@@ -72,7 +72,7 @@ export function AddDishPage() {
       {aiWorking && (
         <div className="ai-loading-overlay">
           <AiLoadingPanel
-            title={genBusy ? 'AI 產生緊食材清單' : 'AI 寫緊買餸清單並儲存'}
+            title={genBusy ? 'AI 產生緊購物清單' : 'AI 寫緊購物清單並儲存'}
             detail="通常要幾秒；網絡唔穩會自動再試，請唔好關閉頁面～"
           />
         </div>
@@ -95,7 +95,7 @@ export function AddDishPage() {
 
       <input
         className="field"
-        placeholder="dish"
+        placeholder="dish / party / cups"
         value={name}
         disabled={aiWorking}
         onChange={(e) => setName(e.target.value)}
@@ -133,7 +133,7 @@ export function AddDishPage() {
 
       {ingredients.length === 0 && name.trim() && !aiWorking && (
         <p className="muted" style={{ textAlign: 'center', fontSize: '0.9rem' }}>
-          按 ✅ 會用 AI 自動寫買餸清單
+          按 ✅ 會用 AI 自動寫購物清單
         </p>
       )}
 

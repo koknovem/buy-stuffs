@@ -205,7 +205,7 @@ tripsRouter.post('/:id/dishes', requireAuth, async (req: AuthedRequest, res, nex
       return;
     }
     const name = String(req.body?.name ?? '').trim();
-    let icon = String(req.body?.icon ?? '🍽️');
+    let icon = String(req.body?.icon ?? '🛒');
     const ingredientsIn = Array.isArray(req.body?.ingredients) ? req.body.ingredients : [];
     if (!name) {
       res.status(400).json({ error: 'name required' });

@@ -33,7 +33,7 @@ export function newDish(
   return {
     id: nanoid(10),
     name: name.trim().slice(0, 80),
-    icon: (icon || '🍽️').slice(0, 8),
+    icon: (icon || '🛒').slice(0, 8),
     createdBy,
     createdAt: new Date().toISOString(),
     ingredients: ingredients.map((i) => newIngredient(i.name, i.icon)),
