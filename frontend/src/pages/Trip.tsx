@@ -10,7 +10,6 @@ import { useTripPolling } from '../useTripPolling';
 import type { Dish, Ingredient, Trip } from '../types';
 
 const FILL_RETRY_MS = 4_000;
-const ING_ICONS = ['🛒', '🥚', '🧅', '🧄', '🥕', '🥦', '🍅', '🧀', '🥩', '🐟', '🦐', '🍚', '🥤', '🍽️', '🧻', '🧊', '🎈', '🗑️'];
 
 export function TripPage() {
   const { id } = useParams();
@@ -30,7 +29,6 @@ export function TripPage() {
   const [dishNameDraft, setDishNameDraft] = useState('');
   const [ingNameDraft, setIngNameDraft] = useState('');
   const [newIngName, setNewIngName] = useState('');
-  const [newIngIcon, setNewIngIcon] = useState('🛒');
   const [editBusy, setEditBusy] = useState(false);
   const fillAttempted = useRef<Set<string>>(new Set());
   const fillFailAt = useRef<Map<string, number>>(new Map());
@@ -191,7 +189,6 @@ export function TripPage() {
     setEditDishId(dish.id);
     setDishNameDraft(dish.name);
     setNewIngName('');
-    setNewIngIcon('🛒');
   };
 
   const openIngEdit = (ing: Ingredient) => {
@@ -252,7 +249,7 @@ export function TripPage() {
     try {
       const { trip: next } = await api.addIngredient(id, dishId, {
         name: newIngName.trim(),
-        icon: newIngIcon,
+        icon: '🛒',
       });
       setTrip(next);
       setNewIngName('');
@@ -462,18 +459,6 @@ export function TripPage() {
                   </button>
                 </div>
                 <div className="row">
-                  <button
-                    type="button"
-                    className="emoji-pick"
-                    style={{ width: 52, flex: '0 0 auto' }}
-                    disabled={editBusy}
-                    onClick={() => {
-                      const i = ING_ICONS.indexOf(newIngIcon);
-                      setNewIngIcon(ING_ICONS[(i + 1) % ING_ICONS.length]);
-                    }}
-                  >
-                    {newIngIcon}
-                  </button>
                   <input
                     className="field"
                     value={newIngName}

@@ -14,9 +14,6 @@ function fallbackListTitle(note: string): string {
   return '購物清單';
 }
 
-const DISH_EMOJIS = ['🛒', '🍜', '🍝', '🍛', '🍲', '🥗', '🍣', '🍕', '🌮', '🥘', '🎉', '🥤', '🎈', '🔥', '🧺', '🎂'];
-const ING_EMOJIS = ['🛒', '🥚', '🧅', '🧄', '🥕', '🥦', '🍅', '🧀', '🥛', '🥩', '🍗', '🐟', '🦐', '🍚', '🥤', '🍽️', '🧻', '🧊', '🎈', '🗑️'];
-
 export function AddDishPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -26,7 +23,6 @@ export function AddDishPage() {
   const [icon, setIcon] = useState('🛒');
   const [ingredients, setIngredients] = useState<DraftIngredient[]>([]);
   const [manualName, setManualName] = useState('');
-  const [manualIcon, setManualIcon] = useState('🛒');
   const [busy, setBusy] = useState(false);
   const [genBusy, setGenBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -78,7 +74,7 @@ export function AddDishPage() {
   const addManual = () => {
     const n = manualName.trim();
     if (!n) return;
-    setIngredients((prev) => [...prev, { name: n, icon: manualIcon }]);
+    setIngredients((prev) => [...prev, { name: n, icon: '🛒' }]);
     setManualName('');
   };
 
@@ -121,20 +117,6 @@ export function AddDishPage() {
         }}
       />
 
-      <div className="emoji-grid">
-        {DISH_EMOJIS.map((e) => (
-          <button
-            key={e}
-            type="button"
-            className={`emoji-pick ${icon === e ? 'active' : ''}`}
-            disabled={aiWorking}
-            onClick={() => setIcon(e)}
-          >
-            {e}
-          </button>
-        ))}
-      </div>
-
       <div className="draft-grid">
         {ingredients.map((ing, idx) => (
           <button
@@ -164,18 +146,6 @@ export function AddDishPage() {
       )}
 
       <div className="row">
-        <button
-          type="button"
-          className="emoji-pick"
-          style={{ width: 52, flex: '0 0 auto' }}
-          disabled={aiWorking}
-          onClick={() => {
-            const i = ING_EMOJIS.indexOf(manualIcon);
-            setManualIcon(ING_EMOJIS[(i + 1) % ING_EMOJIS.length]);
-          }}
-        >
-          {manualIcon}
-        </button>
         <input
           className="field"
           placeholder="+"
