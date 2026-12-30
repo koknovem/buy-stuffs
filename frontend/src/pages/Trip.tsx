@@ -10,7 +10,7 @@ import { useTripPolling } from '../useTripPolling';
 import type { Dish, Ingredient, Trip } from '../types';
 
 const FILL_RETRY_MS = 4_000;
-const ING_ICONS = ['🛒', '🥚', '🧅', '🧄', '🥕', '🥦', '🍅', '🧀', '🥩', '🐟', '🦐', '🍚'];
+const ING_ICONS = ['🛒', '🥚', '🧅', '🧄', '🥕', '🥦', '🍅', '🧀', '🥩', '🐟', '🦐', '🍚', '🥤', '🍽️', '🧻', '🧊', '🎈', '🗑️'];
 
 export function TripPage() {
   const { id } = useParams();
@@ -407,7 +407,7 @@ export function TripPage() {
 
       {trip.dishes.length === 0 && (
         <p className="muted" style={{ textAlign: 'center' }}>
-          ＋ add a dish
+          ＋ add a dish or party list
         </p>
       )}
 
@@ -425,7 +425,7 @@ export function TripPage() {
               <button
                 type="button"
                 className="icon-btn sm"
-                title="edit dish"
+                title="edit list"
                 disabled={!online || editBusy}
                 onClick={() => openDishEdit(dish)}
               >
@@ -440,7 +440,7 @@ export function TripPage() {
                   value={dishNameDraft}
                   disabled={editBusy}
                   onChange={(e) => setDishNameDraft(e.target.value)}
-                  placeholder="dish name"
+                  placeholder="list name"
                 />
                 <div className="row">
                   <button
@@ -454,7 +454,7 @@ export function TripPage() {
                   <button
                     type="button"
                     className="icon-btn"
-                    title="delete dish"
+                    title="delete list"
                     disabled={editBusy}
                     onClick={() => void deleteDish(dish.id)}
                   >
@@ -478,7 +478,7 @@ export function TripPage() {
                     className="field"
                     value={newIngName}
                     disabled={editBusy}
-                    placeholder="＋ ingredient"
+                    placeholder="＋ item"
                     onChange={(e) => setNewIngName(e.target.value)}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') void addIngToDish(dish.id);
@@ -499,7 +499,7 @@ export function TripPage() {
             {dish.ingredients.length === 0 ? (
               filling[dish.id] ? (
                 <AiLoadingPanel
-                  title={`AI 寫緊「${dish.name}」買餸清單`}
+                  title={`AI 寫緊「${dish.name}」購物清單`}
                   detail="通常要幾秒，網絡唔穩都會自動再試～"
                 />
               ) : fillFailAt.current.has(dish.id) ? (
@@ -573,7 +573,7 @@ export function TripPage() {
                         <button
                           type="button"
                           className="icon-btn sm"
-                          title="edit ingredient"
+                          title="edit item"
                           disabled={!online || editBusy}
                           onClick={() => openIngEdit(ing)}
                         >
@@ -587,7 +587,7 @@ export function TripPage() {
                             value={ingNameDraft}
                             disabled={editBusy}
                             onChange={(e) => setIngNameDraft(e.target.value)}
-                            placeholder="ingredient name"
+                            placeholder="item name"
                           />
                           <div className="row">
                             <button

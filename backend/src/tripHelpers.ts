@@ -32,8 +32,8 @@ export function newDish(
 ): Dish {
   return {
     id: nanoid(10),
-    name: name.trim().slice(0, 80),
-    icon: (icon || '🍽️').slice(0, 8),
+    name: name.trim().slice(0, 200),
+    icon: (icon || '🛒').slice(0, 8),
     createdBy,
     createdAt: new Date().toISOString(),
     ingredients: ingredients.map((i) => newIngredient(i.name, i.icon)),

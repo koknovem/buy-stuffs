@@ -1,5 +1,5 @@
 export function AiLoadingPanel({
-  title = 'AI 寫緊買餸清單',
+  title = 'AI 寫緊購物清單',
   detail = '通常要幾秒，請唔好關閉頁面～',
 }: {
   title?: string;

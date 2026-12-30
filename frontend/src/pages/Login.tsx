@@ -38,7 +38,7 @@ export function LoginPage() {
     <div className="app-shell">
       <div className="hero-screen">
         <div>
-          <p className="sub">shared dinner runs</p>
+          <p className="sub">shared shopping runs</p>
           <h1 className="brand">Buy Stuffs</h1>
         </div>
         <GoogleSignIn onCredential={onCredential} />

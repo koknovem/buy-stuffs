@@ -1,6 +1,6 @@
 # Buy Stuffs
 
-Mobile web app for shared dinner ingredient trips: invite codes / QR, claim & bought states, Google login, and server-side DeepSeek buy-list generation.
+Mobile web app for shared shopping trips: invite codes / QR, claim & bought states, Google login, and server-side DeepSeek buy-list generation for dishes, party supplies, and other shopping lists.
 
 ## Ports
 
@@ -44,7 +44,7 @@ Minimal profile: Google account + optional nickname (skip → Google display nam
 
 ## DeepSeek
 
-Server-only: `POST /api/trips/:id/dishes/generate` with dish name.
+Server-only: `POST /api/trips/:id/dishes/generate` with a dish name, party request, other shopping need, or a freeform note (for example `party`, `cups`, or a WhatsApp message listing what you already have and what to buy). The model splits the note into items and skips stock you already have.
 
 ```
 DEEPSEEK_API_KEY=...

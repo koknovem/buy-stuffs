@@ -177,7 +177,7 @@ export const api = {
   getTrip: (id: string) => request<{ trip: import('./types').Trip }>(`/api/trips/${id}`),
   generateDish: (tripId: string, name: string) =>
     request<{
-      draft: { icon: string; ingredients: import('./types').DraftIngredient[] };
+      draft: { title?: string; icon: string; ingredients: import('./types').DraftIngredient[] };
     }>(`/api/trips/${tripId}/dishes/generate`, {
       method: 'POST',
       body: JSON.stringify({ name }),

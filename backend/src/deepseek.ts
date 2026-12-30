@@ -6,6 +6,7 @@ export interface GeneratedIngredient {
 }
 
 export interface GeneratedDishDraft {
+  title: string;
   icon: string;
   ingredients: GeneratedIngredient[];
 }
@@ -13,26 +14,35 @@ export interface GeneratedDishDraft {
 const cache = new Map<string, { at: number; value: GeneratedDishDraft }>();
 const CACHE_TTL_MS = 60 * 60 * 1000;
 
-const SYSTEM_PROMPT = `你係香港朋友夾份買餸助手。根據菜式名稱，只回覆有效 JSON（唔好用 markdown code fence）：
-{"icon":"🍜","ingredients":[{"name":"雞蛋","icon":"🥚"}]}
+const SYSTEM_PROMPT = `你係香港朋友夾份購物助手。根據用戶輸入，只回覆有效 JSON（唔好用 markdown code fence）：
+{"title":"聽日派對","icon":"🎉","ingredients":[{"name":"杯","icon":"🥤"},{"name":"冰","icon":"🧊"},{"name":"大jar（確認有冇）","icon":"🫙"}]}
 規則：
-- 所有文字必須用繁體中文（香港用語 / zh-HK），例如用「餸」「豉油」「椰漿」，唔好用簡體，亦唔好用英文名
-- 即使菜式名係日文、英文或其他語言，食材名稱都要翻譯成香港繁體中文
-- 優先列出超市／街市常見要買嘅食材
-- 跳過常備調味（鹽、胡椒、油、水），除非對呢道菜好關鍵
-- 食材名要短（約 2–8 字）
-- 每樣食材同菜式各一個 emoji
-- 分量約 2–4 人
-- 最多 20 樣食材
-- JSON 嘅 name 欄位只用繁體中文，icon 用 emoji`;
+- 所有文字必須用繁體中文（香港用語 / zh-HK），例如用「餸」「豉油」「椰漿」「紙杯」「紙巾」，唔好用簡體
+- 即使輸入係日文、英文或其他語言，物品名稱都要翻譯成香港繁體中文；酒類可用香港常用叫法，例如 vodka→伏特加、G士/gin→氈酒
+- 輸入可以係菜名、物品名，亦可以係 WhatsApp 式筆記：多行、廣東話、中英夾雜、口語
+- 如果係筆記：自己拆出要買嘅物品，每樣獨立一項；唔好將成段筆記當成一件物品
+- 筆記寫「有」「暫時有」「已經有」「有半枝／1枝」嘅嘢，當現貨，唔好列入要買，除非筆記明確話要再買
+- 筆記寫「要買」「買」「需要」嘅嘢一定要列出
+- 筆記寫「唔肯定有冇」「唔知有冇」嘅嘢都要列出，名後面加「（確認有冇）」
+- 如果筆記已經列明要買咩，以筆記為準，唔好改寫成無關大餐或成套派對用品；最多補極少量明顯配件（例如買杯可加飲管）
+- 如果係菜式：優先列出超市／街市常見要買嘅食材；跳過常備調味（鹽、胡椒、油、水），除非對呢道菜好關鍵；分量約 2–4 人
+- 如果只係「派對／party／party supplies」而冇細項：列出要買嘅派對用品同消耗品，例如紙杯、紙碟、紙巾、垃圾袋、冰、飲品、小食、餐具、裝飾
+- 如果係單一物品或一般購物需求（例如 cups、紙杯、日用品）：列出該物品同相關常用配件，唔好硬轉成煮餸食材
+- 優先列出超市／便利店／街市買得到嘅嘢
+- title 要短（約 2–12 字），例如「聽日派對」「番茄炒蛋」
+- 物品名要短，可以包含大約數量（例如「紙杯 20個」）
+- 每樣物品同主題各一個 emoji
+- 最多 20 樣
+- JSON 嘅 title 同 name 欄位只用繁體中文，icon 用 emoji`;
 
 function normalizeKey(name: string): string {
-  return `zh-HK:${name.trim().toLowerCase().replace(/\s+/g, ' ')}`;
+  return `zh-HK:v3:${name.trim().toLowerCase().replace(/\s+/g, ' ')}`;
 }
 
 function sanitizeDraft(raw: unknown): GeneratedDishDraft {
-  const obj = raw as { icon?: unknown; ingredients?: unknown };
-  const icon = typeof obj.icon === 'string' && obj.icon.trim() ? obj.icon.trim().slice(0, 8) : '🍽️';
+  const obj = raw as { title?: unknown; icon?: unknown; ingredients?: unknown };
+  const title = typeof obj.title === 'string' && obj.title.trim() ? obj.title.trim().slice(0, 80) : '';
+  const icon = typeof obj.icon === 'string' && obj.icon.trim() ? obj.icon.trim().slice(0, 8) : '🛒';
   const list = Array.isArray(obj.ingredients) ? obj.ingredients : [];
   const ingredients: GeneratedIngredient[] = [];
   for (const item of list.slice(0, 20)) {
@@ -43,7 +53,7 @@ function sanitizeDraft(raw: unknown): GeneratedDishDraft {
       typeof row.icon === 'string' && row.icon.trim() ? row.icon.trim().slice(0, 8) : '🛒';
     ingredients.push({ name, icon: itemIcon });
   }
-  return { icon, ingredients };
+  return { title, icon, ingredients };
 }
 
 function extractJson(text: string): unknown {
@@ -71,7 +81,10 @@ async function callDeepSeek(dishName: string): Promise<GeneratedDishDraft> {
     temperature: 0.4,
     messages: [
       { role: 'system', content: SYSTEM_PROMPT },
-      { role: 'user', content: `菜式：${dishName.trim().slice(0, 120)}\n請用香港繁體中文列出要買嘅食材 JSON。` },
+      {
+        role: 'user',
+        content: `需求：\n${dishName.trim().slice(0, 800)}\n請用香港繁體中文列出要買嘅物品 JSON。如果輸入係筆記，請自行拆出新物品。`,
+      },
     ],
   };
 
@@ -114,7 +127,7 @@ async function callDeepSeek(dishName: string): Promise<GeneratedDishDraft> {
 
 export async function generateBuyList(dishName: string): Promise<GeneratedDishDraft> {
   const key = normalizeKey(dishName);
-  if (!key) throw new Error('Dish name required');
+  if (!key) throw new Error('List name required');
 
   const cached = cache.get(key);
   if (cached && Date.now() - cached.at < CACHE_TTL_MS) {
