@@ -77,7 +77,7 @@ function sendPreview(
         title,
         description,
         url: `${origin}${path}`,
-        image: `${origin}/og.jpg`,
+        image: `${origin}/og.jpg?v=1`,
       }),
     );
 }
