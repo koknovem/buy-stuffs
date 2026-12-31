@@ -60,7 +60,8 @@ export function useTripPolling(tripId: string | undefined) {
         failStreak.current += 1;
         if (err instanceof ApiError && (err.status === 404 || err.status === 403)) {
           setError(friendlyError(err, 'Trip not found'));
-          if (!hadTrip.current) setTrip(null);
+          setTrip(null);
+          hadTrip.current = false;
           return;
         }
         if (!hadTrip.current) {

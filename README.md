@@ -32,7 +32,7 @@ cp .env.example .env
 docker compose up --build -d
 ```
 
-JSON data lives in `./data` (mounted into the API container).
+JSON data lives in `./data` for local runs. Production keeps the same files in the Docker volume `buy-stuffs-data`.
 
 ## Google OAuth
 
@@ -59,7 +59,7 @@ DEEPSEEK_MODEL=deepseek-v4-flash
 3. Optional: `BUY_STUFFS_HEALTH_HOST=host.docker.internal` if Jenkins runs in Docker
 4. Health check: `http://<host>:7001/api/health`
 
-Keep `./data` (or a host bind mount) across deploys so trips are not wiped.
+Production trip data lives in the Docker volume `buy-stuffs-data`, not in the Jenkins workspace. `scripts/persist-data.sh` copies the running server data into that volume on the first deploy that uses it.
 
 ## Ingredient actions
 

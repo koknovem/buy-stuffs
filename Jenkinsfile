@@ -153,6 +153,7 @@ pipeline {
                 sh '''
                     set -euo pipefail
                     mkdir -p data/trips
+                    bash scripts/persist-data.sh
                     docker compose up -d
                 '''
             }

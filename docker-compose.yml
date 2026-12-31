@@ -5,7 +5,7 @@ services:
     ports:
       - "7001:7001"
     volumes:
-      - ./data:/app/data
+      - buy-stuffs-data:/app/data
     env_file:
       - .env
     environment:
@@ -27,3 +27,7 @@ services:
     depends_on:
       - api
     restart: unless-stopped
+
+volumes:
+  buy-stuffs-data:
+    name: buy-stuffs-data
