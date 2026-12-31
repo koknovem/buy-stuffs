@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { ConnectionBanner } from './ConnectionBanner';
 import { useAuth } from './auth';
 import { LoginPage, NicknamePage } from './pages/Login';
@@ -7,10 +7,13 @@ import { JoinPage } from './pages/Join';
 import { TripPage } from './pages/Trip';
 import { AddDishPage } from './pages/AddDish';
 import { RedirectPage } from './pages/Redirect';
+import { rememberReturnTo } from './returnTo';
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const { user, loading, authError, refresh } = useAuth();
-  const loc = window.location.pathname;
+  const location = useLocation();
+  const loc = location.pathname;
+  const returnTo = `${location.pathname}${location.search}`;
   if (loading) {
     return (
       <div className="app-shell">
@@ -28,8 +31,12 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
       </div>
     );
   }
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user) {
+    rememberReturnTo(returnTo);
+    return <Navigate to="/login" replace />;
+  }
   if (user.needsNickname && loc !== '/nickname') {
+    rememberReturnTo(returnTo);
     return <Navigate to="/nickname" replace />;
   }
   return <>{children}</>;

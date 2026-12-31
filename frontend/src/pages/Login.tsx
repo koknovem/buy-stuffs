@@ -4,6 +4,7 @@ import { api, friendlyError } from '../api';
 import { useAuth } from '../auth';
 import { GoogleSignIn } from '../GoogleSignIn';
 import { Avatar } from '../Avatar';
+import { consumeReturnTo } from '../returnTo';
 
 export function LoginPage() {
   const { setUser, user, loading } = useAuth();
@@ -13,7 +14,7 @@ export function LoginPage() {
 
   useEffect(() => {
     if (!loading && user) {
-      navigate(user.needsNickname ? '/nickname' : '/', { replace: true });
+      navigate(user.needsNickname ? '/nickname' : consumeReturnTo('/'), { replace: true });
     }
   }, [loading, user, navigate]);
 
@@ -24,7 +25,6 @@ export function LoginPage() {
       try {
         const { user } = await api.loginGoogle(token);
         setUser(user);
-        navigate(user.needsNickname ? '/nickname' : '/', { replace: true });
       } catch (err) {
         setError(friendlyError(err, 'Sign-in failed'));
       } finally {
@@ -63,7 +63,7 @@ export function NicknamePage() {
     try {
       const { user: next } = await api.setNickname(value);
       setUser(next);
-      navigate('/', { replace: true });
+      navigate(consumeReturnTo('/'), { replace: true });
     } catch (err) {
       setError(friendlyError(err, 'Could not save nickname'));
     } finally {

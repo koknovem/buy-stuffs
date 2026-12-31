@@ -174,6 +174,12 @@ export const api = {
       body: JSON.stringify({ code }),
       retries: 2,
     }),
+  joinTripById: (tripId: string) =>
+    request<{ trip: import('./types').Trip }>(`/api/trips/${tripId}/join`, {
+      method: 'POST',
+      body: '{}',
+      retries: 2,
+    }),
   getTrip: (id: string) => request<{ trip: import('./types').Trip }>(`/api/trips/${id}`),
   generateDish: (tripId: string, name: string) =>
     request<{

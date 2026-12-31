@@ -56,6 +56,13 @@ function requireMember(trip: Trip | null, userId: string): trip is Trip {
   return !!trip && isMember(trip, userId);
 }
 
+async function addTripMember(tripId: string, userId: string): Promise<Trip | null> {
+  return updateTrip(tripId, (t) => {
+    if (!t.memberIds.includes(userId)) t.memberIds.push(userId);
+    return t;
+  });
+}
+
 tripsRouter.post('/', requireAuth, async (req: AuthedRequest, res, next) => {
   try {
     const user = req.user!;
@@ -89,11 +96,25 @@ tripsRouter.post('/join', requireAuth, async (req: AuthedRequest, res, next) => 
       return;
     }
     const userId = req.user!.id;
-    const updated = await updateTrip(trip.id, (t) => {
-      if (!t.memberIds.includes(userId)) t.memberIds.push(userId);
-      return t;
-    });
-    res.json({ trip: await enrichTrip(updated!) });
+    const updated = await addTripMember(trip.id, userId);
+    if (!updated) {
+      res.status(404).json({ error: 'Trip not found' });
+      return;
+    }
+    res.json({ trip: await enrichTrip(updated) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+tripsRouter.post('/:id/join', requireAuth, async (req: AuthedRequest, res, next) => {
+  try {
+    const updated = await addTripMember(req.params.id, req.user!.id);
+    if (!updated) {
+      res.status(404).json({ error: 'Trip not found' });
+      return;
+    }
+    res.json({ trip: await enrichTrip(updated) });
   } catch (err) {
     next(err);
   }

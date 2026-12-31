@@ -6,6 +6,16 @@ import { useOnlineStatus } from './useOnlineStatus';
 const POLL_MS = 10_000;
 const FAST_POLL_MS = 3_000;
 
+async function loadTripForViewer(tripId: string) {
+  try {
+    return await api.getTrip(tripId);
+  } catch (err) {
+    if (!(err instanceof ApiError) || err.status !== 404) throw err;
+    await api.joinTripById(tripId);
+    return api.getTrip(tripId);
+  }
+}
+
 export function useTripPolling(tripId: string | undefined) {
   const [trip, setTrip] = useState<Trip | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +48,7 @@ export function useTripPolling(tripId: string | undefined) {
       if (!opts?.silent && !hadTrip.current) setLoading(true);
       if (hadTrip.current) setSyncing(true);
       try {
-        const { trip: next } = await api.getTrip(tripId);
+        const { trip: next } = await loadTripForViewer(tripId);
         if (!cancelled) {
           setTrip(next);
           hadTrip.current = true;
@@ -105,7 +115,7 @@ export function useTripPolling(tripId: string | undefined) {
     if (!tripId) return;
     setError(null);
     try {
-      const { trip: next } = await api.getTrip(tripId);
+      const { trip: next } = await loadTripForViewer(tripId);
       setTrip(next);
       hadTrip.current = true;
       failStreak.current = 0;

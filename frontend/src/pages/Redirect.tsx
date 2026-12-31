@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../auth';
+import { consumeReturnTo } from '../returnTo';
 
 /** Google OAuth redirect landing: ?credential=… or hash; finishes login then goes home. */
 export function RedirectPage() {
@@ -20,7 +21,7 @@ export function RedirectPage() {
         try {
           const { user: next } = await api.loginGoogle(credential);
           setUser(next);
-          navigate(next.needsNickname ? '/nickname' : '/', { replace: true });
+          navigate(next.needsNickname ? '/nickname' : consumeReturnTo('/'), { replace: true });
           return;
         } catch {
           navigate('/login', { replace: true });
@@ -29,7 +30,7 @@ export function RedirectPage() {
       }
 
       if (!loading) {
-        if (user) navigate(user.needsNickname ? '/nickname' : '/', { replace: true });
+        if (user) navigate(user.needsNickname ? '/nickname' : consumeReturnTo('/'), { replace: true });
         else navigate('/login', { replace: true });
       }
     };
